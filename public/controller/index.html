@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#06060c" />
+  <title>Phantom Rush — Controller</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- connection / join screen -->
+  <div id="join">
+    <h1>PHANTOM<span>RUSH</span></h1>
+    <p class="sub">컨트롤러</p>
+    <div class="join-form">
+      <input id="room-input" maxlength="4" placeholder="ROOM" autocomplete="off" autocapitalize="characters" />
+      <button id="join-btn">연결</button>
+    </div>
+    <p id="join-status" class="status">방 코드를 입력하거나 게임 화면의 QR을 스캔하세요.</p>
+    <p class="rotate-hint">📱 가로 모드로 돌리면 더 편해요</p>
+  </div>
+
+  <!-- gamepad -->
+  <div id="pad" class="hidden">
+    <div id="topbar">
+      <span id="conn-dot"></span>
+      <span id="conn-text">연결됨</span>
+      <button id="respawn-btn">↺ 리스폰</button>
+    </div>
+
+    <div id="stick-zone">
+      <div id="stick-base"><div id="stick-knob"></div></div>
+      <span class="stick-label">STEER</span>
+    </div>
+
+    <div id="btn-zone">
+      <button class="pad-btn drift" id="btn-drift">DRIFT</button>
+      <button class="pad-btn brake" id="btn-brake">BRAKE</button>
+      <button class="pad-btn nitro" id="btn-nitro">NITRO</button>
+      <button class="pad-btn gas" id="btn-gas">GAS</button>
+    </div>
+  </div>
+
+  <script src="./controller.js"></script>
+</body>
+</html>

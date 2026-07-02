@@ -1,0 +1,14 @@
+{
+  "name": "asphalt-style-racer",
+  "version": "0.1.0",
+  "description": "Arcade racing game (Three.js) with a phone-as-controller over WebSocket",
+  "type": "module",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node server/server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ws": "^8.18.0"
+  }
+}

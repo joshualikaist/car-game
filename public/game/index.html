@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phantom Rush Racer</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    { "imports": { "three": "/vendor/three.module.js" } }
+  </script>
+  <script src="/vendor/qrcode.min.js"></script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="speedlines"></div>
+
+  <div id="hud">
+    <div class="hud-top-left">
+      <div class="lap-box"><span class="label">LAP</span><span id="lap-val">1/3</span></div>
+      <div class="time-box">
+        <div><span class="label">TIME</span> <span id="cur-time" class="mono">0:00.00</span></div>
+        <div><span class="label">BEST</span> <span id="best-time" class="mono">--:--.--</span></div>
+      </div>
+    </div>
+
+    <div id="ctrl-pill">Controller 없음 (키보드 가능)</div>
+
+    <div id="standings" class="hidden">
+      <div class="st-title">LIVE RANKING</div>
+      <ol id="standings-list"></ol>
+    </div>
+
+    <div id="drift-score"></div>
+    <div id="message"></div>
+
+    <div class="hud-bottom">
+      <div id="nitro-wrap">
+        <span class="label">NITRO</span>
+        <div class="nitro-track"><div id="nitro-fill"></div></div>
+      </div>
+      <div class="speedo">
+        <span id="speed-val" class="mono">0</span><span class="speed-unit">km/h</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="menu">
+    <div class="menu-shell">
+      <aside class="menu-brand">
+        <p class="eyebrow">ARCADE DRIFT RACER</p>
+        <h1>PHANTOM<span>RUSH</span></h1>
+        <p class="tagline">네온 도심, 해안 도로, 산길을 골라 달리는 3D 드리프트 레이싱.</p>
+        <div class="profile-row">
+          <label for="player-name" class="label">RACER</label>
+          <input id="player-name" maxlength="16" placeholder="이름 입력" autocomplete="off" />
+        </div>
+      </aside>
+
+      <main class="menu-stage" aria-live="polite">
+        <section class="menu-view active" data-view="home">
+          <div class="home-actions">
+            <button class="primary-action" id="btn-quick-race">
+              <span>바로 달리기</span>
+              <small id="quick-race-meta">Neon City / SPECTRE GT</small>
+            </button>
+            <button class="menu-tile" data-menu-target="race">
+              <span>레이스 시작</span>
+              <small>코스를 고르고 출발</small>
+            </button>
+            <button class="menu-tile" data-menu-target="garage">
+              <span>차고</span>
+              <small>차량 성능과 색상 선택</small>
+            </button>
+            <button class="menu-tile" data-menu-target="records">
+              <span>기록</span>
+              <small>서버 랭킹과 베스트 랩</small>
+            </button>
+            <button class="menu-tile" data-menu-target="controller">
+              <span>폰 컨트롤러</span>
+              <small>QR로 모바일 조작 연결</small>
+            </button>
+          </div>
+        </section>
+
+        <section class="menu-view" data-view="race">
+          <div class="view-head">
+            <button class="back-btn" data-menu-target="home">BACK</button>
+            <div>
+              <p class="eyebrow">SELECT COURSE</p>
+              <h2>코스 선택</h2>
+            </div>
+          </div>
+          <div id="track-list"></div>
+          <button class="start-selected" id="btn-start-selected">선택한 코스로 출발</button>
+        </section>
+
+        <section class="menu-view" data-view="garage">
+          <div class="view-head">
+            <button class="back-btn" data-menu-target="home">BACK</button>
+            <div>
+              <p class="eyebrow">GARAGE</p>
+              <h2>차량 선택</h2>
+            </div>
+          </div>
+          <div id="car-list"></div>
+        </section>
+
+        <section class="menu-view" data-view="records">
+          <div class="view-head">
+            <button class="back-btn" data-menu-target="home">BACK</button>
+            <div>
+              <p class="eyebrow">LEADERBOARD</p>
+              <h2>기록실</h2>
+            </div>
+          </div>
+          <div id="lb-panel">
+            <div class="lb-title">서버 기록 <span id="lb-track-name"></span></div>
+            <ol id="lb-list"><li class="lb-empty">아직 기록이 없습니다.</li></ol>
+          </div>
+        </section>
+
+        <section class="menu-view" data-view="controller">
+          <div class="view-head">
+            <button class="back-btn" data-menu-target="home">BACK</button>
+            <div>
+              <p class="eyebrow">PHONE CONTROLLER</p>
+              <h2>컨트롤러 연결</h2>
+            </div>
+          </div>
+          <div class="controller-panel">
+            <div id="qr"></div>
+            <p class="room">ROOM <b id="room-code">----</b></p>
+            <p class="ctrl-url">모바일 브라우저에서 열기<br /><a id="ctrl-link" href="#">연결 준비 중</a></p>
+            <p class="wifi-note">PC와 휴대폰이 같은 Wi-Fi에 있어야 합니다.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="finish" class="hidden">
+    <div class="finish-inner">
+      <h1>FINISH</h1>
+      <p class="finish-track" id="finish-track"></p>
+      <div class="finish-stats">
+        <div><span class="label">TOTAL</span><b id="finish-total" class="mono">--</b></div>
+        <div><span class="label">BEST LAP</span><b id="finish-best" class="mono">--</b></div>
+        <div><span class="label">DRIFT</span><b id="finish-drift" class="mono">0</b></div>
+      </div>
+      <div class="finish-btns">
+        <button id="btn-restart">다시 달리기</button>
+        <button id="btn-menu">메뉴로</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
